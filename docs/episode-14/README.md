@@ -2,6 +2,8 @@
 
 **Session du 3 décembre 2026 — Formation AIS — travaux en cours**
 
+[**Voir les 16 captures authentiques de la séance**](images/README.md)
+
 ## Besoin et périmètre
 
 Je reprends le laboratoire VMware du siège fictif d'ALPINA RETAIL pour permettre à un salarié nomade d'accéder à des ressources internes via OpenVPN sur pfSense. Le TP est adapté du cours Studi « Administrer des accès distants sécurisés (VPN) », pages 8 à 21. Le cours prévoit une authentification locale ; j'ai choisi une authentification Active Directory via LDAPS comme approfondissement. Le tunnel OpenVPN n'est pas encore configuré ni testé.
@@ -34,6 +36,10 @@ Poste nomade (VM à préparer)
 
 Le test sera réalisé dans VMware, sans exposition sur Internet ni redirection de port sur la box physique.
 
+![WAN et LAN opérationnels](images/01-interfaces-wan-lan.webp)
+
+*Interfaces WAN et LAN ; adresses MAC et IPv6 link-local masquées.*
+
 ## 1. Préparation de la PKI
 
 Deux autorités internes ont été créées dans pfSense :
@@ -56,6 +62,10 @@ certreq -accept "C:\DC1-LDAPS-CERT.crt"
 ```
 
 Le certificat apparaît dans le magasin Personnel de l'ordinateur, délivré à DC1-GRE-SIEGE.ironman.test par ALPINA-LDAPS-CA. La sortie de `certutil -v -store My` indique le fournisseur SChannel, une clé non exportable, des droits SYSTEM et Administrateurs et un test de chiffrement réussi. L'aptitude effective du certificat à servir LDAPS reste à confirmer.
+
+![Certificat de DC1 installé](images/09-certificat-installe.webp)
+
+*Le certificat est présent dans le magasin Personnel, mais cela ne valide pas le service LDAPS.*
 
 ## 2. Incident DNS pfSense — résolu
 
@@ -82,6 +92,13 @@ DNSSEC conservé actif ; aucun changement des paramètres DNS/DHCP des postes.
 
 **Contre-test :** la requête vers 127.0.0.1 renvoie NOERROR, ANSWER: 1, adresse 10.10.10.10. Temps affiché : 4 ms. La résolution interne depuis pfSense est validée.
 
+| Avant correction | Après correction |
+|---|---|
+| [![NXDOMAIN avant correction](images/12-dns-resolveur-nxdomain.webp)](images/12-dns-resolveur-nxdomain.webp) | [![NOERROR après correction](images/13-dns-resolu.webp)](images/13-dns-resolu.webp) |
+| NXDOMAIN : aucune réponse A | NOERROR : adresse de DC1 retrouvée |
+
+[Ouvrir les captures DNS en grand](images/README.md#diagnostic-et-correction-dns)
+
 ## 3. Incident LDAPS — ouvert
 
 Le port 636 répond en TCP en local et depuis pfSense (tests rapportés). Un essai LDP local a été rapporté comme réussi après installation du certificat, mais n'a pas été confirmé par une capture ; les essais ultérieurs depuis pfSense échouent.
@@ -104,6 +121,14 @@ Get-WinEvent -FilterHashtable @{
 
 Événement **36886**, processus lsass : absence d'informations d'identification serveur par défaut appropriées. Le certificat est présent, mais son utilisation effective par AD DS n'est pas confirmée ; la cause précise reste à déterminer.
 
+![Échec de négociation TLS](images/14-tls-echec.webp)
+
+*Le port est accessible en TCP mais la négociation TLS échoue avant réception du certificat.*
+
+![Journal Schannel 36886](images/15-schannel-36886.webp)
+
+*Événement Windows observé sur DC1 : la cause de l'absence d'informations d'identification serveur reste à identifier.*
+
 **Point de reprise :** contrôler le certificat (validité, EKU Server Authentication 1.3.6.1.5.5.7.3.1, SAN, chaîne de confiance, usage de clé), puis refaire les tests LDP et TLS.
 
 ```powershell
@@ -124,7 +149,7 @@ certutil -store My
 - [ ] Préparer le client nomade, exporter sa configuration et tester les accès autorisés/refusés.
 - [ ] Vérifier les journaux et documenter les tests finaux.
 
-Les résultats concernent exclusivement le laboratoire pédagogique. Aucun secret, fichier de clé privée, export de configuration sensible ni certificat n'est publié. Les captures ont été consultées pendant la séance ; elles ne sont pas jointes à cette première version du compte rendu.
+Les résultats concernent exclusivement le laboratoire pédagogique. Aucun secret, fichier de clé privée, export de configuration sensible ni certificat n'est publié. [Les 16 captures authentiques de la séance](images/README.md) sont publiées, avec masquage des identifiants techniques non nécessaires. Les formulaires intermédiaires sont explicitement signalés ; les preuves manquantes ne sont pas inventées.
 
 ## Références techniques
 

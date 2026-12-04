@@ -13,19 +13,26 @@ Je conçois, déploie et dépanne progressivement une infrastructure informatiqu
 
 ## Reprise du laboratoire — V2 (formation AIS)
 
-**3 décembre 2026 : VPN nomade OpenVPN et authentification Active Directory via LDAPS — en cours.** La V1 reste clôturée dans son périmètre historique. Cette nouvelle étape porte sur l'accès distant sécurisé au siège, la création de deux autorités de certification internes, la signature d'un certificat serveur et le dépannage DNS/TLS.
+**3–4 décembre 2026 : VPN nomade OpenVPN et authentification Active Directory via LDAPS — opérationnel dans le LAB.** La V1 reste clôturée dans son périmètre historique. Cette nouvelle étape porte sur l'accès distant sécurisé au siège, la création de deux autorités de certification internes, la signature d'un certificat serveur et le dépannage DNS/TLS.
 
 - Résolution du domaine interne `ironman.test` depuis pfSense : **validée après correction**.
-- Certificat DC1 installé et port TCP 636 accessible ; **négociation LDAPS non validée**, erreur Schannel 36886 en cours d'analyse.
-- Tunnel OpenVPN, authentification AD et tests d'accès distant : **à réaliser**.
+- Certificat DC1 corrigé (EKU serveur), négociation TLS 1.3 et authentification AD via LDAPS validées ; incident LDAP 49/773 résolu.
+- Tunnel OpenVPN UDP 1194 : **opérationnel** ; test.gre (10.20.20.2), AES-256-GCM, accès DC1 et GLPI depuis le réseau extérieur VMware simulé.
+- Restriction groupe VPN : test positif réussi, test négatif restant ; aucune exposition Internet réelle.
 
-[**Épisode 14 — VPN nomade, PKI et dépannage LDAPS**](docs/episode-14/README.md) · [**16 captures authentiques**](docs/episode-14/images/README.md)
+[**Épisode 14 — VPN nomade, PKI et dépannage LDAPS**](docs/episode-14/README.md) · [**32 captures authentiques**](docs/episode-14/images/README.md)
 
 ### Exemple de dépannage DNS validé
 
 ![Résolution DNS interne réussie depuis pfSense après correction](docs/episode-14/images/13-dns-resolu.webp)
 
-*Le résolveur pfSense retourne désormais NOERROR et l'adresse de DC1. La négociation LDAPS reste en dépannage.*
+*Le résolveur pfSense retourne NOERROR et l'adresse de DC1. Les incidents DNS, certificat LDAPS et compte de service ont été résolus.*
+
+### VPN nomade opérationnel — supervision pfSense
+
+![Session VPN de test.gre dans pfSense](docs/episode-14/images/32-supervision-openvpn.webp)
+
+*Connexion du poste nomade, 10.20.20.2, AES-256-GCM ; accès à GLPI validé dans le laboratoire.*
 
 ## Le projet en bref
 
@@ -88,7 +95,7 @@ La topologie suivante décrit les composants **créés dans VMware**, et non les
 | Centreon — VM Debian 13 | `10.10.10.40` | ICMP pfSense/DC1 OK ; CPU/RAM/disque de DC1 supervisés via CMA ; tableau de bord enregistré le 16/11/2026 ; alertes internes Centreon à diagnostiquer |
 | GLPI-GRE-SIEGE — VM Debian 13 | `10.10.10.50/24` (VMnet1) | Apache, PHP 8.4, MariaDB, GLPI 12.0.2 opérationnels ; ticket n°1 clos le 17/11/2026 (scénario fictif) |
 
-**À distinguer :** la connexion entre les quatre sites, les VPN intersites et les autres serveurs de l'architecture cible restent des **éléments de conception**, pas un environnement multisite opérationnel. Le VPN nomade est désormais en cours de préparation dans la V2 ([épisode 14](docs/episode-14/README.md)), sans tunnel opérationnel à ce stade.
+**À distinguer :** la connexion entre les quatre sites, les VPN intersites et les autres serveurs de l'architecture cible restent des **éléments de conception**, pas un environnement multisite opérationnel. Le VPN nomade est opérationnel dans le laboratoire V2 ([épisode 14](docs/episode-14/README.md)), avec un poste distant simulé dans VMware ; les VPN intersites restent au stade de conception.
 
 ## Journal de bord — choisir un épisode
 
@@ -108,7 +115,7 @@ La topologie suivante décrit les composants **créés dans VMware**, et non les
 | **11** | [FS1 — supervision Linux avec Centreon (simulation)](docs/episode-11/README.md) | **Étude de cas non exécutée** : architecture SNMPv3, services envisagés, tests d'acceptation et dépannage ; aucune mesure ni capture revendiquée. |
 | **12** | [GLPI — support utilisateurs et ticket Helpdesk](docs/episode-12/README.md) | **Réellement installé** : Debian 13, Apache, PHP 8.4, MariaDB et GLPI 12.0.2. Ticket n°1 créé par Camille Martin, pris en charge par Support Informatique, solution simulée approuvée, ticket **Clos le 17/11/2026 à 10:04:55**. Panne Samba non reproduite. |
 | **13** | [Bilan final et clôture de la V1](docs/episode-13/README.md) | Synthèse des réalisations testées, architecture du laboratoire, compétences TSSR, incidents rencontrés, limites et points ouverts conservés pour une éventuelle V2. |
-| **14** | [V2 — VPN nomade OpenVPN, PKI et LDAPS](docs/episode-14/README.md) | **En cours le 03/12/2026** : autorités de certification, CSR et certificat DC1 installés, incident DNS corrigé, port TCP 636 accessible ; TLS/LDAPS et tunnel VPN non validés. [16 captures authentiques](docs/episode-14/images/README.md). |
+| **14** | [V2 — VPN nomade OpenVPN, PKI et LDAPS](docs/episode-14/README.md) | **Validé le 04/12/2026 dans le LAB** : PKI, DNS, LDAPS, authentification AD, tunnel OpenVPN et accès distant à DC1/GLPI ; supervision pfSense. Test négatif de groupe restant. [32 captures authentiques](docs/episode-14/images/README.md). |
 
 
 **Preuves visuelles :** [épisode 08 — 5 captures GPO/SMB](docs/episode-08/images/README.md) · [épisode 09 — 4 captures supervision/Centreon](docs/episode-09/images/README.md) · [épisode 07 — 10 captures authentiques de la sauvegarde et restauration FS1](docs/episode-07/images/README.md) · [épisode 03 — 8 captures authentiques et 2 schémas pédagogiques](docs/episode-03/images/README.md) · [épisode 04 — 40 captures Windows Server / AD DS / DNS / DHCP / GPO](docs/episode-04/images/README.md) · [épisode 05 — 22 captures authentiques Debian / réseau / DNS / AD / SMB](docs/episode-05/images/README.md).
